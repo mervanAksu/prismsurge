@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Prism Surge — Neon Laser Roguelite | Android Closed Beta</title>
+  <meta name="description" content="Split 1 laser into a neon web. 2D Optic Defense Roguelite + Daily Puzzle for Android & iOS. Join the Android Closed Beta." />
+  <meta name="theme-color" content="#060b18" />
+
+  <!-- OpenGraph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Prism Surge — Neon Laser Roguelite" />
+  <meta property="og:description" content="Split 1 laser into a neon web. Join the Android Closed Beta on Google Play or follow our devlog." />
+  <meta property="og:url" content="https://mervanaksu.github.io/prismsurge/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Prism Surge — Neon Laser Roguelite" />
+  <meta name="twitter:description" content="Split 1 laser into a neon web. Android Closed Beta live now." />
+
+  <!-- Self-contained inline SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23060b18'/%3E%3Cpath d='M32 58 L32 39' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M25 27 L9 9' stroke='%23ff3b7a' stroke-width='3.5' stroke-linecap='round'/%3E%3Cpath d='M32 21 L32 6' stroke='%23b975ff' stroke-width='3.5' stroke-linecap='round'/%3E%3Cpath d='M39 27 L55 9' stroke='%2338d9ff' stroke-width='3.5' stroke-linecap='round'/%3E%3Cpolygon points='32,19 46,42 18,42' fill='rgba(56,217,255,0.16)' stroke='%2338d9ff' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg: #060b18;
+      --bg-glow: #0d1d3a;
+      --card: rgba(12, 22, 44, 0.82);
+      --card-hover: rgba(17, 32, 62, 0.92);
+      --border: rgba(56, 217, 255, 0.24);
+      --border-strong: rgba(56, 217, 255, 0.55);
+      --cyan: #38d9ff;
+      --violet: #b975ff;
+      --crimson: #ff3b7a;
+      --text: #edf6ff;
+      --muted: #93b2d6;
+      --success: #4ade80;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 50% -10%, rgba(56, 217, 255, 0.16) 0%, transparent 48%),
+        radial-gradient(circle at 15% 35%, rgba(255, 59, 122, 0.10) 0%, transparent 40%),
+        radial-gradient(circle at 85% 40%, rgba(185, 117, 255, 0.12) 0%, transparent 42%),
+        var(--bg);
+    }
+
+    #laser-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .page-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Top utility bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .handle-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: rgba(12, 22, 44, 0.72);
+      border: 1px solid rgba(147, 178, 214, 0.2);
+      padding: 6px 12px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(12, 22, 44, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+      backdrop-filter: blur(8px);
+    }
+
+    .lang-toggle:hover, .lang-toggle:focus-visible {
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px rgba(56, 217, 255, 0.28);
+      outline: none;
+    }
+
+    .lang-toggle .active-lang {
+      color: var(--cyan);
+    }
+
+    .lang-toggle .sep {
+      color: rgba(147, 178, 214, 0.4);
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 8px 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .emblem-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      margin-bottom: 12px;
+      border-radius: 28px;
+      background: radial-gradient(circle at 50% 55%, rgba(56, 217, 255, 0.18), rgba(6, 11, 24, 0.92) 72%);
+      border: 1px solid rgba(56, 217, 255, 0.36);
+      box-shadow:
+        0 0 28px rgba(56, 217, 255, 0.22),
+        0 0 54px rgba(185, 117, 255, 0.14),
+        inset 0 0 18px rgba(56, 217, 255, 0.12);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .emblem-svg {
+      width: 92px;
+      height: 92px;
+      filter: drop-shadow(0 0 8px rgba(56, 217, 255, 0.45));
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: rgba(56, 217, 255, 0.11);
+      border: 1px solid rgba(56, 217, 255, 0.34);
+      margin-bottom: 10px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+      animation: pulseGlow 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      line-height: 1.1;
+      background: linear-gradient(95deg, #ffffff 10%, var(--cyan) 52%, var(--violet) 92%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 28px rgba(56, 217, 255, 0.18);
+    }
+
+    .tagline {
+      margin: 8px 0 4px;
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .sub-tagline {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Card base */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
+    }
+
+    /* Primary Beta Card */
+    .beta-card {
+      position: relative;
+      border-color: rgba(56, 217, 255, 0.42);
+      background:
+        linear-gradient(145deg, rgba(16, 32, 66, 0.9), rgba(10, 18, 38, 0.94));
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.5),
+        0 0 28px rgba(56, 217, 255, 0.14);
+    }
+
+    .beta-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .beta-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .beta-pill {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      color: #061224;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+      white-space: nowrap;
+    }
+
+    .beta-desc {
+      margin: 0 0 14px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .steps-list {
+      list-style: none;
+      margin: 0 0 16px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .steps-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    .step-num {
+      flex: 0 0 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(56, 217, 255, 0.16);
+      border: 1px solid rgba(56, 217, 255, 0.45);
+      color: var(--cyan);
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      margin-top: 1px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 18px;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #04101f;
+      background: linear-gradient(95deg, var(--cyan) 0%, #6ee7ff 45%, var(--violet) 100%);
+      box-shadow: 0 8px 26px rgba(56, 217, 255, 0.32);
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .primary-btn:hover, .primary-btn:focus-visible {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 30px rgba(56, 217, 255, 0.48);
+      filter: brightness(1.06);
+      outline: none;
+    }
+
+    .primary-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* Inline Fallback Panel */
+    .fallback-panel {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(56, 217, 255, 0.2);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      animation: fadeSlide 0.2s ease-out;
+    }
+
+    .fallback-panel.open {
+      display: flex;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fallback-note {
+      margin: 0;
+      font-size: 0.81rem;
+      color: var(--muted);
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 217, 255, 0.34);
+      background: rgba(6, 11, 24, 0.85);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(56, 217, 255, 0.16);
+    }
+
+    .fallback-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .secondary-btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: rgba(56, 217, 255, 0.12);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .secondary-btn:hover, .secondary-btn:focus-visible {
+      background: rgba(56, 217, 255, 0.22);
+      border-color: var(--cyan);
+      outline: none;
+    }
+
+    .secondary-btn.violet {
+      border-color: rgba(185, 117, 255, 0.45);
+      background: rgba(185, 117, 255, 0.14);
+    }
+
+    .secondary-btn.violet:hover, .secondary-btn.violet:focus-visible {
+      background: rgba(185, 117, 255, 0.24);
+      border-color: var(--violet);
+    }
+
+    .inline-status {
+      font-size: 0.79rem;
+      min-height: 18px;
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .inline-status.warn {
+      color: var(--crimson);
+    }
+
+    /* Feature Chips */
+    .chips-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .chip {
+      background: var(--card);
+      border: 1px solid rgba(147, 178, 214, 0.18);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      backdrop-filter: blur(8px);
+    }
+
+    .chip-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .chip-dot.cyan { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+    .chip-dot.violet { background: var(--violet); box-shadow: 0 0 10px var(--violet); }
+    .chip-dot.crimson { background: var(--crimson); box-shadow: 0 0 10px var(--crimson); }
+
+    /* Section Heading */
+    .section-label {
+      margin: 4px 4px -6px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Social Link Stack */
+    .links-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .link-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      backdrop-filter: blur(10px);
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .link-btn:hover:not(.is-disabled), .link-btn:focus-visible:not(.is-disabled) {
+      transform: translateY(-1px);
+      background: var(--card-hover);
+      border-color: var(--cyan);
+      box-shadow: 0 8px 22px rgba(56, 217, 255, 0.16);
+      outline: none;
+    }
+
+    .link-btn.is-disabled {
+      opacity: 0.62;
+      cursor: default;
+      border-color: rgba(147, 178, 214, 0.16);
+    }
+
+    .link-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .icon-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: rgba(56, 217, 255, 0.1);
+      border: 1px solid rgba(56, 217, 255, 0.24);
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .icon-box.pink {
+      background: rgba(255, 59, 122, 0.12);
+      border-color: rgba(255, 59, 122, 0.28);
+      color: var(--crimson);
+    }
+
+    .icon-box.violet {
+      background: rgba(185, 117, 255, 0.12);
+      border-color: rgba(185, 117, 255, 0.28);
+      color: var(--violet);
+    }
+
+    .link-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .link-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .link-sub {
+      font-size: 0.77rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pill-tag {
+      font-size: 0.69rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(147, 178, 214, 0.14);
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .pill-tag.live {
+      background: rgba(56, 217, 255, 0.16);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 217, 255, 0.35);
+    }
+
+    .arrow-icon {
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    /* Store Row */
+    .store-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .store-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 13px;
+      border-radius: var(--radius-md);
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      backdrop-filter: blur(10px);
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .store-btn:hover:not(.is-disabled), .store-btn:focus-visible:not(.is-disabled) {
+      transform: translateY(-1px);
+      border-color: var(--cyan);
+      outline: none;
+    }
+
+    .store-btn.is-disabled {
+      opacity: 0.68;
+      cursor: default;
+      border-color: rgba(147, 178, 214, 0.16);
+    }
+
+    .store-label {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .store-name {
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
+    .store-status {
+      font-size: 0.72rem;
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .store-btn.is-disabled .store-status {
+      color: var(--muted);
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 8px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(147, 178, 214, 0.15);
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .footer-links a {
+      color: var(--cyan);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 380px) {
+      h1 { font-size: 1.72rem; }
+      .chips-grid { grid-template-columns: 1fr; }
+      .store-grid { grid-template-columns: 1fr; }
+      .fallback-actions { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pulse-dot { animation: none; }
+      .primary-btn, .link-btn, .store-btn { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="laser-bg" aria-hidden="true"></canvas>
+
+  <main class="page-shell">
+    <!-- Top Utility Bar -->
+    <div class="topbar">
+      <span class="handle-pill">@prismsurgegame</span>
+      <button type="button" id="lang-toggle" class="lang-toggle" aria-label="Switch language">
+        <span id="lang-en" class="active-lang">EN</span>
+        <span class="sep">|</span>
+        <span id="lang-tr">TR</span>
+      </button>
+    </div>
+
+    <!-- Hero -->
+    <header class="hero">
+      <div class="emblem-wrap" aria-hidden="true">
+        <svg class="emblem-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="prismFill" x1="60" y1="34" x2="60" y2="86" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38d9ff" stop-opacity="0.34" />
+              <stop offset="100%" stop-color="#b975ff" stop-opacity="0.14" />
+            </linearGradient>
+            <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="2.6" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <!-- Input White Laser -->
+          <line x1="60" y1="114" x2="60" y2="78" stroke="#ffffff" stroke-width="5" stroke-linecap="round" filter="url(#neonGlow)" />
+          <!-- Split RGB Output Lasers -->
+          <line x1="48" y1="53" x2="14" y2="14" stroke="#ff3b7a" stroke-width="4.2" stroke-linecap="round" filter="url(#neonGlow)" />
+          <line x1="60" y1="40" x2="60" y2="8" stroke="#b975ff" stroke-width="4.2" stroke-linecap="round" filter="url(#neonGlow)" />
+          <line x1="72" y1="53" x2="106" y2="14" stroke="#38d9ff" stroke-width="4.2" stroke-linecap="round" filter="url(#neonGlow)" />
+          <!-- Crystal Prism Triangle -->
+          <polygon points="60,34 86,80 34,80" fill="url(#prismFill)" stroke="#dff9ff" stroke-width="3.2" stroke-linejoin="round" filter="url(#neonGlow)" />
+          <!-- Core Refraction Spark -->
+          <circle cx="60" cy="58" r="5" fill="#ffffff" filter="url(#neonGlow)" />
+        </svg>
+      </div>
+
+      <div class="status-badge">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span data-i18n="statusBadge">ANDROID CLOSED BETA LIVE</span>
+      </div>
+
+      <h1>PRISM SURGE</h1>
+      <p class="tagline" data-i18n="tagline">Split 1 laser into a neon web.</p>
+      <p class="sub-tagline" data-i18n="subTagline">2D Optic Defense Roguelite • Global Daily Puzzle</p>
+    </header>
+
+    <!-- Primary CTA Card: Android Closed Beta -->
+    <section class="card beta-card" aria-labelledby="beta-heading">
+      <div class="beta-header">
+        <h2 id="beta-heading" class="beta-title" data-i18n="betaTitle">Join Android Closed Beta</h2>
+        <span class="beta-pill" data-i18n="betaPill">20 Testers</span>
+      </div>
+      <p class="beta-desc" data-i18n="betaDesc">
+        Help unlock Google Play Production access by testing the game early on Android. Takes 30 seconds:
+      </p>
+
+      <ol class="steps-list">
+        <li>
+          <span class="step-num">1</span>
+          <span data-i18n="step1">Submit your Google Play Gmail address.</span>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <span data-i18n="step2">Open the Play Store tester opt-in link we send you.</span>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <span data-i18n="step3">Play a couple of runs &amp; keep it installed for 14 days.</span>
+        </li>
+      </ol>
+
+      <a id="beta-cta-btn" class="primary-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSd5of0mKZTxRqRa3-5H2X0-kLZz2hx4N1io_ursELC0CjHUoA/viewform" target="_blank" rel="noopener noreferrer">
+        <span data-i18n="betaCta">Join Android Closed Beta ⚡</span>
+      </a>
+
+      <!-- Fallback panel when CONFIG.BETA_FORM_URL is not yet configured -->
+      <div id="fallback-panel" class="fallback-panel" aria-live="polite">
+        <p class="fallback-note" data-i18n="fallbackNote">
+          Enter the Gmail address linked to your Google Play account to request instant Closed Beta access:
+        </p>
+        <div class="input-group">
+          <label for="tester-gmail" class="input-label" data-i18n="gmailLabel">Your Google Play Gmail</label>
+          <input
+            type="email"
+            id="tester-gmail"
+            class="text-input"
+            placeholder="name@gmail.com"
+            autocomplete="email"
+            inputmode="email"
+          />
+        </div>
+        <div class="fallback-actions">
+          <a id="mailto-btn" href="#" class="secondary-btn" data-i18n="sendEmailBtn">Send via Email</a>
+          <button type="button" id="copy-req-btn" class="secondary-btn violet" data-i18n="copyReqBtn">Copy Request</button>
+        </div>
+        <div id="fallback-status" class="inline-status"></div>
+      </div>
+    </section>
+
+    <!-- 3 Feature Chips -->
+    <section class="chips-grid" aria-label="Core game features">
+      <div class="chip">
+        <span class="chip-dot cyan" aria-hidden="true"></span>
+        <span data-i18n="chip1">1→3 Prism &amp; RGB Plasma</span>
+      </div>
+      <div class="chip">
+        <span class="chip-dot violet" aria-hidden="true"></span>
+        <span data-i18n="chip2">Roguelite Card Drafts</span>
+      </div>
+      <div class="chip">
+        <span class="chip-dot crimson" aria-hidden="true"></span>
+        <span data-i18n="chip3">Global Daily Puzzle</span>
+      </div>
+    </section>
+
+    <!-- Social Links -->
+    <div class="section-label" data-i18n="socialSection">Follow Development &amp; Clips</div>
+    <section class="links-stack" aria-label="Social media channels">
+      <a class="link-btn" href="https://www.tiktok.com/@prismsurgegame" target="_blank" rel="noopener noreferrer">
+        <div class="link-left">
+          <div class="icon-box pink" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15.2a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.81a8.23 8.23 0 0 0 4.76 1.51V6.87a4.82 4.82 0 0 1-1-.18Z"/>
+            </svg>
+          </div>
+          <div class="link-meta">
+            <span class="link-title">TikTok</span>
+            <span class="link-sub" data-i18n="tiktokSub">@prismsurgegame • Laser chain clips</span>
+          </div>
+        </div>
+        <svg class="arrow-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 17L17 7M7 7h10v10"/>
+        </svg>
+      </a>
+
+      <a class="link-btn" href="https://www.instagram.com/prismsurgegame" target="_blank" rel="noopener noreferrer">
+        <div class="link-left">
+          <div class="icon-box violet" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+            </svg>
+          </div>
+          <div class="link-meta">
+            <span class="link-title">Instagram Reels</span>
+            <span class="link-sub" data-i18n="igSub">@prismsurgegame • Devlog &amp; updates</span>
+          </div>
+        </div>
+        <svg class="arrow-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 17L17 7M7 7h10v10"/>
+        </svg>
+      </a>
+
+      <a class="link-btn" href="https://www.youtube.com/@prismsurgegame" target="_blank" rel="noopener noreferrer">
+        <div class="link-left">
+          <div class="icon-box pink" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.52 3.55 12 3.55 12 3.55s-7.52 0-9.38.5A3.02 3.02 0 0 0 .5 6.19 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.86.5 9.38.5 9.38.5s7.52 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.81ZM9.55 15.57V8.43L15.82 12l-6.27 3.57Z"/>
+            </svg>
+          </div>
+          <div class="link-meta">
+            <span class="link-title">YouTube Shorts</span>
+            <span class="link-sub" data-i18n="ytSub">@prismsurgegame • Gameplay &amp; devlogs</span>
+          </div>
+        </div>
+        <svg class="arrow-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 17L17 7M7 7h10v10"/>
+        </svg>
+      </a>
+
+      <a class="link-btn" href="https://x.com/prismsurgegame" target="_blank" rel="noopener noreferrer">
+        <div class="link-left">
+          <div class="icon-box" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117Z"/>
+            </svg>
+          </div>
+          <div class="link-meta">
+            <span class="link-title">X (Twitter)</span>
+            <span class="link-sub" data-i18n="xSub">@prismsurgegame • Indie dev updates</span>
+          </div>
+        </div>
+        <svg class="arrow-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 17L17 7M7 7h10v10"/>
+        </svg>
+      </a>
+
+      <a id="discord-link" class="link-btn is-disabled" href="#" aria-disabled="true">
+        <div class="link-left">
+          <div class="icon-box violet" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.6 1.25a18.27 18.27 0 0 0-5.49 0c-.16-.39-.4-.87-.61-1.25a.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.89 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.08.08 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.08.08 0 0 1 .08.01c.12.1.25.2.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.37 1.23 2a.08.08 0 0 0 .08.03 19.83 19.83 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42Z"/>
+            </svg>
+          </div>
+          <div class="link-meta">
+            <span class="link-title" data-i18n="discordTitle">Discord Beta Community</span>
+            <span class="link-sub" data-i18n="discordSub">Feedback, Daily Puzzle scores &amp; builds</span>
+          </div>
+        </div>
+        <span id="discord-pill" class="pill-tag" data-i18n="soonPill">Soon</span>
+      </a>
+    </section>
+
+    <!-- Store Availability -->
+    <div class="section-label" data-i18n="storesSection">Store Availability</div>
+    <section class="store-grid" aria-label="App stores">
+      <a id="play-store-btn" class="store-btn is-disabled" href="#" aria-disabled="true">
+        <div class="icon-box" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3.61 1.81A1.5 1.5 0 0 0 3 3v18a1.5 1.5 0 0 0 .61 1.19l.1.07L13.85 12 3.71 1.74l-.1.07Zm13.66 6.77-3.42 3.42 3.42 3.42 3.86-2.2a1.4 1.4 0 0 0 0-2.44l-3.86-2.2ZM4.82 22.84l10.22-5.82-2.37-2.37-7.85 8.19Zm7.85-13.5 2.37-2.37L4.82 1.16l7.85 8.18Z"/>
+          </svg>
+        </div>
+        <div class="store-label">
+          <span class="store-name">Google Play</span>
+          <span id="play-status" class="store-status" data-i18n="playStatusBeta">Closed Beta</span>
+        </div>
+      </a>
+
+      <a id="app-store-btn" class="store-btn is-disabled" href="#" aria-disabled="true">
+        <div class="icon-box violet" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11Z"/>
+          </svg>
+        </div>
+        <div class="store-label">
+          <span class="store-name">App Store</span>
+          <span id="ios-status" class="store-status" data-i18n="iosStatusSoon">TestFlight Soon</span>
+        </div>
+      </a>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-links">
+        <a href="https://mervanaksu.github.io/prism-surge-privacy/privacy-policy.html" target="_blank" rel="noopener noreferrer" data-i18n="privacyLink">Privacy Policy</a>
+        <a id="footer-mail" href="mailto:prismsurgegame@gmail.com">prismsurgegame@gmail.com</a>
+      </div>
+      <div>© 2026 Prism Surge</div>
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // EASY CONFIGURATION — Paste your URLs here when ready (no HTML edit needed)
+    // =========================================================================
+    const CONFIG = {
+      BETA_FORM_URL: "https://docs.google.com/forms/d/e/1FAIpQLSd5of0mKZTxRqRa3-5H2X0-kLZz2hx4N1io_ursELC0CjHUoA/viewform",
+      DISCORD_URL: "",     // e.g. "https://discord.gg/your-invite"
+      PLAY_STORE_URL: "",  // e.g. "https://play.google.com/store/apps/details?id=com.mervanaksu.prismsurge"
+      APP_STORE_URL: "",   // e.g. "https://apps.apple.com/app/idXXXXXXXXXX"
+      CONTACT_EMAIL: "prismsurgegame@gmail.com"
+    };
+
+    const I18N = {
+      en: {
+        statusBadge: "ANDROID CLOSED BETA LIVE",
+        tagline: "Split 1 laser into a neon web.",
+        subTagline: "2D Optic Defense Roguelite • Global Daily Puzzle",
+        betaTitle: "Join Android Closed Beta",
+        betaPill: "20 Testers",
+        betaDesc: "Help unlock Google Play Production access by testing the game early on Android. Takes 30 seconds:",
+        step1: "Submit your Google Play Gmail address.",
+        step2: "Open the Play Store tester opt-in link we send you.",
+        step3: "Play a couple of runs & keep it installed for 14 days.",
+        betaCta: "Join Android Closed Beta ⚡",
+        fallbackNote: "Enter the Gmail address linked to your Google Play account to request instant Closed Beta access:",
+        gmailLabel: "Your Google Play Gmail",
+        sendEmailBtn: "Send via Email",
+        copyReqBtn: "Copy Request",
+        chip1: "1→3 Prism & RGB Plasma",
+        chip2: "Roguelite Card Drafts",
+        chip3: "Global Daily Puzzle",
+        socialSection: "Follow Development & Clips",
+        tiktokSub: "@prismsurgegame • Laser chain clips",
+        igSub: "@prismsurgegame • Devlog & updates",
+        ytSub: "@prismsurgegame • Gameplay & devlogs",
+        xSub: "@prismsurgegame • Indie dev updates",
+        discordTitle: "Discord Beta Community",
+        discordSub: "Feedback, Daily Puzzle scores & builds",
+        soonPill: "Soon",
+        joinPill: "Join",
+        storesSection: "Store Availability",
+        playStatusBeta: "Closed Beta",
+        playStatusLive: "Download Free",
+        iosStatusSoon: "TestFlight Soon",
+        iosStatusLive: "Download Free",
+        privacyLink: "Privacy Policy",
+        invalidEmail: "Please enter a valid Gmail / email address first.",
+        copiedMsg: "Copied! Send it to prismsurgegame@gmail.com or DM us.",
+        emailOpened: "Opening your email app with pre-filled beta request..."
+      },
+      tr: {
+        statusBadge: "ANDROID KAPALI BETA AÇIK",
+        tagline: "1 lazeri neon bir ağa böl.",
+        subTagline: "2D Optik Savunma Roguelite • Günlük Optik Bulmaca",
+        betaTitle: "Android Kapalı Betaya Katıl",
+        betaPill: "20 Testçi",
+        betaDesc: "Google Play Production erişimini açmamıza destek ol ve oyunu Android'de erken dene. Sadece 30 saniye:",
+        step1: "Google Play hesabına bağlı Gmail adresini gönder.",
+        step2: "Sana iletilen Play Store test katılım linkini onayla.",
+        step3: "Birkaç el oyna ve 14 gün boyunca cihazında tut.",
+        betaCta: "Android Kapalı Betaya Katıl ⚡",
+        fallbackNote: "Kapalı Beta daveti almak için Google Play hesabına bağlı Gmail adresini yaz:",
+        gmailLabel: "Google Play Gmail Adresin",
+        sendEmailBtn: "E-posta ile Gönder",
+        copyReqBtn: "Metni Kopyala",
+        chip1: "1→3 Prizma & RGB Plazma",
+        chip2: "Roguelite Kart Seçimi",
+        chip3: "Günlük Optik Bulmaca",
+        socialSection: "Geliştirme & Oynanış Klipleri",
+        tiktokSub: "@prismsurgegame • Lazer zinciri klipleri",
+        igSub: "@prismsurgegame • Devlog & güncellemeler",
+        ytSub: "@prismsurgegame • Oynanış & Shorts",
+        xSub: "@prismsurgegame • Geliştirici notları",
+        discordTitle: "Discord Beta Topluluğu",
+        discordSub: "Geri bildirim, Günlük Bulmaca & test",
+        soonPill: "Yakında",
+        joinPill: "Katıl",
+        storesSection: "Mağaza Durumu",
+        playStatusBeta: "Kapalı Beta",
+        playStatusLive: "Ücretsiz İndir",
+        iosStatusSoon: "TestFlight Yakında",
+        iosStatusLive: "Ücretsiz İndir",
+        privacyLink: "Gizlilik Politikası",
+        invalidEmail: "Lütfen önce geçerli bir Gmail / e-posta adresi yaz.",
+        copiedMsg: "Kopyalandı! prismsurgegame@gmail.com adresine veya DM'den iletebilirsin.",
+        emailOpened: "Hazır beta başvuru mesajıyla e-posta uygulaman açılıyor..."
+      }
+    };
+
+    let currentLang = "en";
+
+    function applyLanguage(lang) {
+      currentLang = lang === "tr" ? "tr" : "en";
+      document.documentElement.lang = currentLang;
+
+      const dict = I18N[currentLang];
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) {
+          el.textContent = dict[key];
+        }
+      });
+
+      document.getElementById("lang-en").classList.toggle("active-lang", currentLang === "en");
+      document.getElementById("lang-tr").classList.toggle("active-lang", currentLang === "tr");
+      syncDynamicLinks();
+    }
+
+    function configureLink(anchorEl, url, statusEl, liveText, fallbackText) {
+      if (url && url.trim().length > 0) {
+        anchorEl.href = url.trim();
+        anchorEl.target = "_blank";
+        anchorEl.rel = "noopener noreferrer";
+        anchorEl.classList.remove("is-disabled");
+        anchorEl.removeAttribute("aria-disabled");
+        if (statusEl) {
+          statusEl.textContent = liveText;
+          statusEl.classList.add("live");
+        }
+      } else {
+        anchorEl.href = "#";
+        anchorEl.removeAttribute("target");
+        anchorEl.removeAttribute("rel");
+        anchorEl.classList.add("is-disabled");
+        anchorEl.setAttribute("aria-disabled", "true");
+        if (statusEl) {
+          statusEl.textContent = fallbackText;
+          statusEl.classList.remove("live");
+        }
+      }
+    }
+
+    function syncDynamicLinks() {
+      const dict = I18N[currentLang];
+      configureLink(
+        document.getElementById("discord-link"),
+        CONFIG.DISCORD_URL,
+        document.getElementById("discord-pill"),
+        dict.joinPill,
+        dict.soonPill
+      );
+      configureLink(
+        document.getElementById("play-store-btn"),
+        CONFIG.PLAY_STORE_URL,
+        document.getElementById("play-status"),
+        dict.playStatusLive,
+        dict.playStatusBeta
+      );
+      configureLink(
+        document.getElementById("app-store-btn"),
+        CONFIG.APP_STORE_URL,
+        document.getElementById("ios-status"),
+        dict.iosStatusLive,
+        dict.iosStatusSoon
+      );
+    }
+
+    function getValidatedGmail() {
+      const input = document.getElementById("tester-gmail");
+      const val = input.value.trim();
+      const statusEl = document.getElementById("fallback-status");
+      if (!val || !val.includes("@") || !val.includes(".")) {
+        statusEl.textContent = I18N[currentLang].invalidEmail;
+        statusEl.classList.add("warn");
+        input.focus();
+        return null;
+      }
+      statusEl.classList.remove("warn");
+      return val;
+    }
+
+    function buildBetaRequestText(email) {
+      return `Hi Prism Surge team,\n\nI would like to join the Android Closed Beta (14-day test).\nGoogle Play Gmail: ${email}\n\nThanks!`;
+    }
+
+    function setupInteractions() {
+      document.getElementById("lang-toggle").addEventListener("click", () => {
+        applyLanguage(currentLang === "en" ? "tr" : "en");
+      });
+
+      const footerMail = document.getElementById("footer-mail");
+      footerMail.href = `mailto:${CONFIG.CONTACT_EMAIL}`;
+      footerMail.textContent = CONFIG.CONTACT_EMAIL;
+
+      const betaBtn = document.getElementById("beta-cta-btn");
+      const fallbackPanel = document.getElementById("fallback-panel");
+      const formUrl = CONFIG.BETA_FORM_URL ? CONFIG.BETA_FORM_URL.trim() : "";
+
+      if (formUrl.length > 0) {
+        betaBtn.href = formUrl;
+        betaBtn.target = "_blank";
+        betaBtn.rel = "noopener noreferrer";
+      } else {
+        betaBtn.href = "#";
+        betaBtn.removeAttribute("target");
+        betaBtn.removeAttribute("rel");
+      }
+
+      betaBtn.addEventListener("click", (e) => {
+        if (formUrl.length === 0) {
+          e.preventDefault();
+          const isOpen = fallbackPanel.classList.toggle("open");
+          if (isOpen) {
+            document.getElementById("tester-gmail").focus();
+          }
+        }
+      });
+
+      document.getElementById("mailto-btn").addEventListener("click", (e) => {
+        const email = getValidatedGmail();
+        if (!email) {
+          e.preventDefault();
+          return;
+        }
+        const subject = encodeURIComponent("Prism Surge — Android Closed Beta Request");
+        const body = encodeURIComponent(buildBetaRequestText(email));
+        e.currentTarget.href = `mailto:${CONFIG.CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+        const statusEl = document.getElementById("fallback-status");
+        statusEl.classList.remove("warn");
+        statusEl.textContent = I18N[currentLang].emailOpened;
+      });
+
+      document.getElementById("copy-req-btn").addEventListener("click", async () => {
+        const email = getValidatedGmail();
+        if (!email) return;
+        const text = buildBetaRequestText(email);
+        const statusEl = document.getElementById("fallback-status");
+        try {
+          await navigator.clipboard.writeText(text);
+          statusEl.classList.remove("warn");
+          statusEl.textContent = I18N[currentLang].copiedMsg;
+        } catch {
+          statusEl.classList.remove("warn");
+          statusEl.textContent = `${email} -> ${CONFIG.CONTACT_EMAIL}`;
+        }
+      });
+
+      document.querySelectorAll(".is-disabled").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          if (el.classList.contains("is-disabled")) {
+            e.preventDefault();
+          }
+        });
+      });
+    }
+
+    // Subtle Neon Cyber-Grid & Laser Background Canvas
+    function initLaserBackground() {
+      const canvas = document.getElementById("laser-bg");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let width = 0;
+      let height = 0;
+      let rafId = null;
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      const rays = [
+        { x1: 0.5, y1: 1.05, x2: 0.12, y2: -0.05, color: "rgba(255, 59, 122, 0.14)", speed: 0.0005, phase: 0.2 },
+        { x1: 0.5, y1: 1.05, x2: 0.50, y2: -0.05, color: "rgba(185, 117, 255, 0.14)", speed: 0.0007, phase: 1.5 },
+        { x1: 0.5, y1: 1.05, x2: 0.88, y2: -0.05, color: "rgba(56, 217, 255, 0.15)", speed: 0.0006, phase: 2.7 }
+      ];
+
+      function draw(time) {
+        ctx.clearRect(0, 0, width, height);
+
+        // Subtle Cyber Grid
+        const gridSize = 44;
+        ctx.strokeStyle = "rgba(56, 217, 255, 0.045)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = (width % gridSize) / 2; x < width; x += gridSize) {
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, height);
+        }
+        for (let y = (height % gridSize) / 2; y < height; y += gridSize) {
+          ctx.moveTo(0, y);
+          ctx.lineTo(width, y);
+        }
+        ctx.stroke();
+
+        // Ambient Neon Refraction Rays
+        for (const r of rays) {
+          const sway = prefersReduced ? 0 : Math.sin(time * r.speed + r.phase) * 0.045;
+          ctx.save();
+          ctx.strokeStyle = r.color;
+          ctx.lineWidth = 2.2;
+          ctx.shadowBlur = 16;
+          ctx.shadowColor = r.color;
+          ctx.beginPath();
+          ctx.moveTo(width * r.x1, height * r.y1);
+          ctx.lineTo(width * (r.x2 + sway), height * r.y2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (!prefersReduced) {
+          rafId = requestAnimationFrame(draw);
+        }
+      }
+
+      resize();
+      window.addEventListener("resize", () => {
+        resize();
+        if (prefersReduced) draw(0);
+      });
+
+      draw(0);
+      if (rafId !== null) {
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden && rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          } else if (!document.hidden && !prefersReduced && rafId === null) {
+            rafId = requestAnimationFrame(draw);
+          }
+        });
+      }
+    }
+
+    setupInteractions();
+    applyLanguage("en");
+    initLaserBackground();
+  </script>
+</body>
+</html>
