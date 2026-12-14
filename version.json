@@ -1,9 +1,9 @@
 {
-  "latest_version_code": 7,
+  "latest_version_code": 8,
   "min_supported_version_code": 7,
-  "latest_version_name": "0.4.0",
+  "latest_version_name": "0.5.0",
   "android_store_url": "https://play.google.com/store/apps/details?id=com.mervanaksu.prismsurge",
   "ios_store_url": "https://mervanaksu.github.io/prismsurge/",
-  "notes_en": "New Cyber-Optic visuals, interactive optical main menu, glowing rarity upgrade cards & improved store experience.",
-  "notes_tr": "Yepyeni Cyber-Optic görsellik, etkileşimli optik ana menü, parlayan nadirlik kartları ve arayüz iyileştirmeleri."
+  "notes_en": "Crystal-Mecha enemies, 4-track Cyber-Phonk & Boss BGM, narrative tutorial & Enemy Codex, Daily Puzzle step hints & Solution Review mode, contextual tactical hints, and UI polish.",
+  "notes_tr": "Yeni Kristal-Mecha düşmanlar, 4 parçalı Cyber-Phonk & Boss müzikleri, hikayeli eğitim ve Düşman Kodeksi, Günlük Bulmaca adım adım ipucu & Çözüm İnceleme modu, taktik ipuçları ve arayüz iyileştirmeleri."
 }
